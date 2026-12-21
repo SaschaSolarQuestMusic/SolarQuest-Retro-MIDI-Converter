@@ -578,7 +578,7 @@ private struct MainView: View {
                 .frame(width: 56, height: 56).background(blue.opacity(0.15), in: RoundedRectangle(cornerRadius: 13))
             VStack(alignment: .leading, spacing: 4) {
                 Text("Solar@uest").font(.system(size: 26, weight: .bold, design: .rounded))
-                Text("RETRO MIDI CONVERTER   3.0 Beta 1").font(.system(size: 11, weight: .semibold, design: .monospaced)).tracking(1.7).foregroundStyle(blue)
+                Text("RETRO MIDI CONVERTER   3.0 Beta 2").font(.system(size: 11, weight: .semibold, design: .monospaced)).tracking(1.7).foregroundStyle(blue)
             }
             Spacer()
             if result != nil {

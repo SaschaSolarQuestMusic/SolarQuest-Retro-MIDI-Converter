@@ -1,7 +1,7 @@
 """Private Audio-Bibliotheken für den lokalen Mac-Build kopieren."""
 from pathlib import Path
 import subprocess as sp
-import shutil, sys
+import shutil, sys, os, plistlib, json
 app=Path(sys.argv[1]).resolve()
 engine=app/'Contents/Resources/retro-engine'
 libs=app/'Contents/Frameworks'
@@ -36,4 +36,11 @@ def bundle(src,dst,parents=()):
     if flags: sp.check_call(['install_name_tool',*flags,dst])
     sp.check_call(['codesign','--force','--sign','-',dst])
 bundle(engine,engine)
+plist=app/'Contents/Info.plist'
+info=plistlib.loads(plist.read_bytes())
+info['CFBundleIconFile']='SolarQuest.icns'
+info.pop('CFBundleIconName',None)
+plist.write_bytes(plistlib.dumps(info,fmt=plistlib.FMT_BINARY))
+if os.getenv('SQ_MANIFEST'):
+    Path(os.environ['SQ_MANIFEST']).write_text(json.dumps({x.name:str(y) for x,y in known.items()},indent=2))
 sp.check_call(['codesign','--force','--sign','-',app])

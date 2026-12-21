@@ -1,0 +1,91 @@
+name: SolarQuest Beta 2
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: solarquest-beta-2
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15-intel
+            cpu: x86_64
+            label: Intel
+          - runner: macos-15
+            cpu: arm64
+            label: Apple-Silicon
+    name: Build and verify ${{ matrix.label }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: test "$(uname -m)" = "${{ matrix.cpu }}"
+      - run: brew install libopenmpt libsidplayfp libxmp
+      - run: bash Tests/Portable.sh && bash Tests/Test.command
+      - name: Package locally signed app with source and notices
+        env:
+          SQ_PUBLIC: "1"
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: bash DMG.command
+      - name: Mount and test final image
+        run: |
+          set -euo pipefail
+          mkdir -p dist "$RUNNER_TEMP/volume"
+          file="dist/SolarQuest-3.0.0-beta.2-${{ matrix.label }}.dmg"
+          mv Build/SolarQuest-*.dmg "$file"
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/volume" "$file"
+          trap 'hdiutil detach "$RUNNER_TEMP/volume"' EXIT
+          app="$RUNNER_TEMP/volume/Solar@uest Retro MIDI Converter Beta 2.app"
+          test -s "$RUNNER_TEMP/volume/Sources/libraries.json"
+          test -s "$RUNNER_TEMP/volume/Sources/SolarQuest.tar.gz"
+          codesign --verify --deep --strict "$app"
+          python3 Release/check.py "$app" "$(uname -m)"
+          for fmt in sid mod; do
+            "$app/Contents/Resources/retro-engine" "DemoFiles/Solar_Test.$fmt" --seconds 10 --midi "$RUNNER_TEMP/$fmt.mid" >/dev/null
+            test -s "$RUNNER_TEMP/$fmt.mid"
+          done
+          cd dist
+          shasum -a 256 *.dmg > "${{ matrix.label }}.sha256"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dmg-${{ matrix.label }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dmg-*
+          merge-multiple: true
+          path: dist
+      - name: Publish both DMGs together as a GitHub pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd dist
+          cat Intel.sha256 Apple-Silicon.sha256 > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          test -s SolarQuest-3.0.0-beta.2-Intel.dmg
+          test -s SolarQuest-3.0.0-beta.2-Apple-Silicon.dmg
+          tag=v3.0.0-beta.2
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            echo "Tag already exists. No changes made."; exit 1
+          fi
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title 'Solar@uest Retro MIDI Converter 3.0 Beta 2' --notes-file ../Release/Notes.md *.dmg SHA256SUMS.txt

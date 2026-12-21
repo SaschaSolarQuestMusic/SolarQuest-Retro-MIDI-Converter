@@ -2,7 +2,7 @@ Solar@uest Retro MIDI Converter – original project source code offered under
 GNU GPL version 2 or (at your option) any later version. See COPYING.
 No warranty; see the license.
 
-Optional external dependency: libxmp (MIT), https://github.com/libxmp/libxmp .
+Optional external dependency: libxmp (LGPL-2.1-or-later), https://github.com/libxmp/libxmp .
 Third-party dependencies (not bundled): libopenmpt (BSD-style license),
 libsidplayfp (GPL-2.0-or-later). Install them separately from their upstream
 or Homebrew distribution. This project contains only the original adapter

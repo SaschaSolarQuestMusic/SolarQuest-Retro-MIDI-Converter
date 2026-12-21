@@ -2,7 +2,7 @@
 
 # Solar@uest Retro MIDI Converter
 
-**3.0.0-beta.1 · macOS 15+ · Source preview**
+**3.0.0-beta.2 · macOS 15+ · Intel / Apple Silicon**
 
 Turn a Commodore 64 SID voice or an Amiga tracker channel into an editable MIDI part. Audition the original playback, inspect the piano roll and export separate WAV files for your DAW.
 
@@ -23,7 +23,9 @@ MIDI contains performance data. Use WAV when the original timbre matters. The in
 
 ### Build status
 
-The portable C++ tempo and SID trace tests passed on Linux. macOS build, playback, packaged libraries, Intel and Apple Silicon runs are pending. This preview ships source only. The main controls follow German or English language preferences. Some diagnostics and labels remain German.
+[GitHub releases](https://github.com/SaschaSolarQuestMusic/SolarQuest-Retro-MIDI-Converter/releases) lists available downloads. Choose the DMG for your processor. Beta images are locally signed and have no Apple notarization. They include library sources and notices. macOS may block them.
+
+Beta 1 was used on an Intel iMac Pro with SID and Amiga playback. The Beta 2 release workflow checks both architectures before publishing. The main controls follow German or English language preferences. Some diagnostics and labels remain German.
 
 ### Contribute
 
