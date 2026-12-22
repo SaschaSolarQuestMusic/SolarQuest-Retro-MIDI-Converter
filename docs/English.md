@@ -2,7 +2,9 @@
 
 [Home](../README.md) · [Deutsch](Deutsch.md)
 
-## Build once
+## Build from source
+
+For the packaged app, use the [DMG instructions](../README.md#english). The following tools are only required for a source build.
 
 Use macOS 15 or later, full Xcode with the macOS 15 SDK or newer, and Python 3. Launch Xcode once to finish setup. Use libraries for the Mac's native architecture. The build looks under /opt/local, /usr/local and /opt/homebrew. It needs libopenmpt 0.7+ and libsidplayfp 3.x with the SIDLite builder header. libxmp adds optional tracker support.
 

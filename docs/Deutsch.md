@@ -2,7 +2,9 @@
 
 [Projektseite](../README.md) · [Technische Details zur Basis 2.7](Details-DE.md)
 
-## Einmalig installieren
+## Aus dem Quellcode bauen
+
+Für die fertige App genügt die [passende DMG](../README.md#deutsch). Die folgenden Schritte brauchst du nur zum Selbstbauen.
 
 Die Beta enthält den Quellcode. Du brauchst macOS 15 oder neuer, Xcode mit dem macOS-15-SDK oder neuer sowie Python 3. Starte Xcode einmal. Erforderlich sind libopenmpt ab 0.7 und libsidplayfp 3.x mit SIDLite. libxmp ist optional. Wenn Bibliotheken fehlen, kannst du sie mit Homebrew installieren.
 
