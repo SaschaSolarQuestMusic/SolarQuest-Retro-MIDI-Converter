@@ -34,6 +34,36 @@ else
 fi
 export PATH="/usr/bin:/bin:/usr/sbin:/sbin"
 if [[ "$PKG_CONFIG" == "$root/tools/bin/pkgconf" ]]; then ln -sf pkgconf "$root/tools/bin/pkg-config"; export PATH="$root/tools/bin:$PATH"; fi
+# Keep pkg-config isolated from Homebrew, but expose the SDK's system zlib.
+export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
+test -n "$SDKROOT" && test -r "$SDKROOT/usr/include/zlib.h" || {
+    echo "::error::macOS SDK zlib.h missing in $SDKROOT"; exit 1
+}
+mkdir -p "$PKG_CONFIG_LIBDIR"
+cat > "$root/check-z.c" <<'C'
+#include <stdio.h>
+#include <zlib.h>
+int main(void) {
+    if (!zlibVersion() || zlibVersion()[0] != ZLIB_VERSION[0]) return 1;
+    puts(ZLIB_VERSION);
+    return 0;
+}
+C
+"$CC" -isysroot "$SDKROOT" "$root/check-z.c" -lz -o "$root/check-z"
+zver=$("$root/check-z")
+cat > "$PKG_CONFIG_LIBDIR/zlib.pc" <<PC
+Name: zlib
+Description: System compression library from the macOS SDK
+Version: $zver
+Libs: -lz
+Cflags:
+PC
+test "$("$PKG_CONFIG" --modversion zlib)" = "$zver"
+zflags=$("$PKG_CONFIG" --libs zlib)
+test "$zflags" = "-lz" || [[ "$zflags" =~ ^-lz[[:space:]]+$ ]]
+"$CC" -isysroot "$SDKROOT" "$root/check-z.c" $zflags -o "$root/check-z-pkg"
+"$root/check-z-pkg"
+echo "SDK zlib $zver verified on $(uname -m)"
 while read -r name version license sha url <&3; do
     echo "::group::Build $name $version on $(uname -m)"
     archive="$prefix/sources/${url##*/}"
