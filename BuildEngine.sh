@@ -6,7 +6,16 @@ output="${1:?Ausgabepfad fehlt}"
 
 locate_library() {
     local prefix
-    for prefix in "${RETRO_PREFIX:-}" /opt/local /usr/local /opt/homebrew "/opt/homebrew/opt/$1" "/usr/local/opt/$1"; do
+    if [[ -n "${RETRO_PREFIX:-}" ]]; then
+        prefix="$RETRO_PREFIX"
+        if [[ -f "$prefix/lib/$1.dylib" && -f "$prefix/include/$2" ]]; then
+            echo "$prefix"
+            return
+        fi
+        echo "error: $1 not found in private prefix" >&2
+        exit 1
+    fi
+    for prefix in /opt/local /usr/local /opt/homebrew "/opt/homebrew/opt/$1" "/usr/local/opt/$1"; do
         if [[ -n "$prefix" && -f "$prefix/lib/$1.dylib" && -f "$prefix/include/$2" ]]; then
             echo "$prefix"
             return

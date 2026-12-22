@@ -8,6 +8,8 @@ These beta builds are locally signed, without Apple Developer ID or notarization
 - Native builds with automated SID and tracker conversion checks on each CPU.
 - Source archives, library versions, build recipes and licences inside each DMG under Sources. SHA256SUMS.txt covers both downloads.
 
+Optional external codec libraries are excluded from these native builds. Modules containing compressed samples may differ from local builds.
+
 ## Deutsch
 
 Für den iMac Pro mit Intel-Prozessor die **Intel-DMG** laden. Für Macs mit M-Chip die **Apple-Silicon-DMG** wählen. App nach Programme ziehen und das Image auswerfen. Die Beta ist lokal signiert und nicht von Apple notarisiert. macOS kann den Start blockieren.

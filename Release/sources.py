@@ -1,9 +1,7 @@
-"""Include exact Homebrew source archives, receipts, build recipes and notices."""
+"""Include verified native dependency sources and licence files."""
+import os
 from pathlib import Path
 import sys,subprocess as sp,shutil,json,hashlib,tarfile,zipfile,re
-
-def out(*cmd):
-    return sp.check_output(cmd,text=True).strip()
 
 def notices(archive,folder):
     pattern=r'^(license|licence|copying|copyright|notice|authors|patents)([._-].*)?$'
@@ -22,56 +20,26 @@ def notices(archive,folder):
 def collect(manifest,target):
     target.mkdir()
     sp.run(['git','archive','--format=tar.gz','--prefix=SolarQuest/','-o',str(target/'SolarQuest.tar.gz'),'HEAD'],check=True)
-    cellar=Path(out('brew','--cellar')).resolve()
-    index=[]
-    packages={}
-    for binary,source in json.loads(manifest.read_text()).items():
-        name,version,*_=Path(source).resolve().relative_to(cellar).parts
-        packages.setdefault((name,version),[]).append(binary)
-    if not {'libsidplayfp','libopenmpt','libxmp'} <= {k[0] for k in packages}:
-        sys.exit('Missing player library')
-    for (name,version),binaries in sorted(packages.items()):
-        keg=cellar/name/version
-        dest=target/name/version
-        dest.mkdir(parents=True)
-        formula=json.loads(out('brew','info','--json=v2',name))['formulae'][0]
-        stable=formula['versions']['stable']
-        rev=formula['revision']
-        if version != stable+('_'+str(rev) if rev else ''):
-            sys.exit('Homebrew version mismatch: '+name+' '+version)
-        recipe=keg/'.brew'/(name+'.rb')
-        shutil.copy2(recipe,dest)
-        shutil.copy2(keg/'INSTALL_RECEIPT.json',dest)
-        sp.run(['brew','fetch','--build-from-source',name],check=True)
-        src=Path(out('brew','--cache','--build-from-source',name).splitlines()[-1])
-        digest=hashlib.sha256(src.read_bytes()).hexdigest()
-        if digest!=formula['urls']['stable']['checksum']:
-            sys.exit('Source checksum mismatch: '+name)
-        shutil.copyfile(src,dest/src.name)
-        # Keep externally fetched patches alongside the installed build recipe.
-        for patch in re.findall(r'patch do(.*?)\n  end',recipe.read_text(),re.S):
-            sha=re.search(r'sha256 "([a-f0-9]{64})"',patch)
-            if not sha: sys.exit('Unverified external patch: '+name)
-            digest_patch=sha.group(1)
-            cache=Path(out('brew','--cache'))/'downloads'
-            for item in cache.iterdir():
-                if item.is_file() and item.stat().st_size<16000000 and hashlib.sha256(item.read_bytes()).hexdigest()==digest_patch:
-                    shutil.copyfile(item,dest/(digest_patch+'.patch'))
-                    break
-            else: sys.exit('Patch not in cache: '+name)
-        found=notices(src,dest)
-        for doc in keg.iterdir():
-            if doc.is_file() and doc.name.lower().startswith(('licen','copying','notice','copyright')):
-                shutil.copyfile(doc,dest/doc.name)
-                found=True
-        if not found: sys.exit('No license found for '+name)
-        index.append(dict(package=name,version=version,license=formula['license'],libraries=binaries,
-                          sha256=digest,source=formula['urls']['stable']['url']))
-    (target/'libraries.json').write_text(json.dumps(index,indent=2))
+    prefix=Path(os.environ['RETRO_PREFIX']).resolve()
+    libs=json.loads(manifest.read_text())
+    rows=[]
+    for line in Path('Release/libraries.tsv').read_text().splitlines():
+        name,version,license,sha,url=line.split()
+        lib=(prefix/'lib'/(name+'.dylib')).resolve(strict=True)
+        if Path(libs.pop(lib.name)).resolve()!=lib: sys.exit('Unexpected library: '+name)
+        source=prefix/'sources'/url.split('/')[-1]
+        if hashlib.sha256(source.read_bytes()).hexdigest()!=sha: sys.exit('Source mismatch: '+name)
+        dest=target/name
+        dest.mkdir()
+        shutil.copyfile(source,dest/source.name)
+        if not notices(source,dest): sys.exit('Missing licence: '+name)
+        rows.append(dict(package=name,version=version,license=license,sha256=sha,source=url,library=lib.name))
+    if libs: sys.exit('Unaccounted libraries: '+str(list(libs)))
+    (target/'libraries.json').write_text(json.dumps(rows,indent=2))
     (target/'README.txt').write_text(
         'SolarQuest source and build scripts: SolarQuest.tar.gz. See README.md and COPYING.\n'
-        'Each library directory contains source, notices and Homebrew build recipe.\n'
-        'Use the supplied recipes and rebuild with Xcode on the matching architecture.\n'
-        'Paket.py rewrites dynamic paths and locally signs the copies. You can replace\n'
-        'the libraries and rebuild. No warranty. See libraries.json for versions.\n')
+        'For the native libraries see Release/native.sh and Release/libraries.tsv inside the project.\n'
+        'Set RETRO_PREFIX to an empty absolute path in a temporary directory, run bash Release/native.sh,\n'
+        'then bash DMG.command on the target Mac. Sources and notices are included per library.\n'
+        'Paket.py rewrites dynamic paths and locally signs the copies. Replace libraries and rebuild as needed.\n')
 if __name__=='__main__': collect(Path(sys.argv[1]),Path(sys.argv[2]))

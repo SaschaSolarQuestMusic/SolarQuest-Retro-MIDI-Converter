@@ -17,7 +17,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: brew install libopenmpt libsidplayfp libxmp
+      - name: Set private audio prefix
+        run: echo "RETRO_PREFIX=$RUNNER_TEMP/solarquest/prefix" >> "$GITHUB_ENV"
+      - name: Build verified native SID and tracker libraries
+        run: bash Release/native.sh
       - run: bash Tests/Test.command
       - run: bash Installieren.command --check
       - run: bash DMG.command

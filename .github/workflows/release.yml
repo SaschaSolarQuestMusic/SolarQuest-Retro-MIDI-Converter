@@ -27,12 +27,14 @@ jobs:
         with:
           persist-credentials: false
       - run: test "$(uname -m)" = "${{ matrix.cpu }}"
-      - run: brew install libopenmpt libsidplayfp libxmp
+      - name: Set private audio prefix
+        run: echo "RETRO_PREFIX=$RUNNER_TEMP/solarquest/prefix" >> "$GITHUB_ENV"
+      - name: Build verified native SID and tracker libraries
+        run: bash Release/native.sh
       - run: bash Tests/Portable.sh && bash Tests/Test.command
       - name: Package locally signed app with source and notices
         env:
           SQ_PUBLIC: "1"
-          HOMEBREW_NO_AUTO_UPDATE: "1"
         run: bash DMG.command
       - name: Mount and test final image
         run: |
