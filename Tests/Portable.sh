@@ -10,3 +10,4 @@ done
 for file in *.command *.sh Tests/*.command Tests/*.sh; do bash -n "$file"; done
 python3 -m compileall -q Paket.py Tests
 python3 Tests/test_icon.py
+python3 Tests/test_credits.py

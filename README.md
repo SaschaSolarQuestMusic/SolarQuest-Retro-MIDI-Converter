@@ -77,4 +77,23 @@ Die Demos sind synthetisch. Die abgebildeten Musikstücke und System-ROMs sind n
 
 The demos are synthetic. The music shown above and system ROMs are not included. Please report your macOS version, CPU, steps and expected result. Remove personal paths and share only files you have permission to distribute.
 
-[Changelog](CHANGELOG.md) · [GPL-2.0-or-later](LICENSE.md) · **Solar@uest Music** · Developed with assistance from ChatGPT.
+[Changelog](CHANGELOG.md) · [GPL-2.0-or-later](LICENSE.md)
+
+---
+
+<h2 align="center">Solar@uest Retro MIDI Converter</h2>
+
+<p align="center"><em>From Retro Sound to Modern Music Production</em></p>
+
+<p align="center"><strong>Concept, Musical Direction &amp; Product Design</strong><br>
+Sascha Albert Kiddulat – Solar@uest Music</p>
+
+<p align="center"><strong>Software Development &amp; Technical Implementation</strong><br>
+Developed with ChatGPT (Noesis)</p>
+
+<p align="center"><strong>Testing &amp; Musical Evaluation</strong><br>
+Solar@uest Music</p>
+
+<p align="center">Hamburg, Germany · 2026</p>
+
+<p align="center">❤️ ☮️ 🕉️<br><em>Love, Peace &amp; Unity</em></p>

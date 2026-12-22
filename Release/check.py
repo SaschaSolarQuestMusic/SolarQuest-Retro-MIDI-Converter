@@ -24,6 +24,9 @@ def check_icon(app):
 if __name__=='__main__':
     app=Path(sys.argv[1])
     main=check_icon(app)
+    expected=Path(__file__).resolve().parents[1]/'App/Credits.html'
+    if (app/'Contents/Resources/Credits.html').read_bytes()!=expected.read_bytes():
+        sys.exit('About panel credits differ from App/Credits.html')
     paths=[app/'Contents/MacOS'/main,app/'Contents/Resources/retro-engine']
     libs=list((app/'Contents/Frameworks').glob('*.dylib'))
     if not libs: sys.exit('No embedded libraries')

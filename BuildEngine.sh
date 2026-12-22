@@ -50,6 +50,7 @@ codesign --force --sign - "$output"
 
 # Assemble the macOS icon in the build tree before Xcode signs the bundle.
 if [[ "$(basename "$(dirname "$output")")" == Resources ]]; then
+    cp App/Credits.html "$(dirname "$output")/Credits.html"
     work="$(mktemp -d)"
     trap 'rm -rf "$work"' EXIT
     icons="$work/SolarQuest.iconset"
