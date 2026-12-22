@@ -43,13 +43,26 @@ while read -r name version license sha url <&3; do
     (
         cd "$root/$name"
         args=("--prefix=$prefix")
-        if [[ "$name" == libopenmpt ]]; then
+        if [[ "$name" == libsidplayfp ]]; then
+            # Engine/sid.cpp uses SIDLiteBuilder. Do not probe for physical SID devices.
+            args+=(--without-usbsid --without-exsid)
+        elif [[ "$name" == libopenmpt ]]; then
             args+=(--disable-openmpt123 --disable-examples --disable-tests --without-portaudio --without-sndfile --without-mpg123 --without-vorbis --without-vorbisfile --without-ogg --without-flac --without-portaudiocpp)
         fi
         ./configure "${args[@]}" </dev/null
         make -j 3 </dev/null
         make install </dev/null
     )
+    if [[ "$name" == libsidplayfp ]]; then
+        test -s "$prefix/include/sidplayfp/builders/sidlite.h" || {
+            echo "::error::Required SIDLite header missing"; exit 1
+        }
+        deps=$(otool -L "$prefix/lib/$name.dylib")
+        if grep -Eiq '/lib(usb[-.]|exsid|ftdi)' <<<"$deps"; then
+            echo "::error::Unexpected hardware SID dependency: $deps"; exit 1
+        fi
+        echo "SIDLite available. No direct USB driver dependency."
+    fi
     test -s "$prefix/lib/$name.dylib"
     lipo "$prefix/lib/$name.dylib" -verify_arch "$(uname -m)"
     otool -L "$prefix/lib/$name.dylib"
